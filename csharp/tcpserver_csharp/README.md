@@ -62,10 +62,19 @@ source ~/.bashrc
 dotnet --version
 ```
 
-# Liberar firewall (linux - up broadcast)
+# Configuração de Firewall (Linux)
+
+Para que o aplicativo Android consiga se conectar ao servidor, é necessário liberar as portas de entrada no firewall (geralmente `ufw` no Linux):
 
 ```bash
+# Liberar porta TCP (Comunicação de dados/comandos)
+sudo ufw allow 9876/tcp
+
+# Liberar porta UDP (Descoberta automática / Discovery)
 sudo ufw allow 9875/udp
+
+# Verificar se as regras foram aplicadas
+sudo ufw status
 ```
 
 # urls
