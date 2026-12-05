@@ -18,9 +18,11 @@ namespace auxiliar.binarybits
         }
 
         public static BitArray receivePackage(NetworkStream stream){
+            // Lê o buffer para extrair o cabeçalho (10 bits de tamanho) + dados
+            // PACKAGESIZE = 10 bits para o tamanho do pacote
             byte[] buffer = new byte[200];
             int _ = stream.Read(buffer, 0, buffer.Length);
-            
+
             BitArray aux = new BitArray(buffer);
             BitArray tamanhoBA = BinaryBitsAux.splitBitArray(aux, 0, PACKAGESIZE);
             int tamanho = BinaryBitsAux.toInt(tamanhoBA, true);

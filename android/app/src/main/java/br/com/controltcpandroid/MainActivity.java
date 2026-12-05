@@ -51,6 +51,9 @@ public class MainActivity extends AppCompatActivity {
     private final int portaPadrao = 9876;
     private final String ipPadrao = "192.168.0.2";
 
+    // Código de requisição para permissão de localização (necessária para WifiManager/DhcpInfo no Android 12+)
+    private static final int REQUEST_LOCATION_PERMISSION = 1001;
+
     private TCPClientBinary client;
     private String clientIp;
     private int clientPort = -1; // Inicializa com uma porta inválida para forçar a criação na primeira chamada
@@ -163,7 +166,8 @@ public class MainActivity extends AppCompatActivity {
 
         final Handler handler = new Handler(Looper.getMainLooper());
 
-        this.udpDiscovery();
+        this.isto = this;
+        dlg = new DialogSimNao();
 
         txtPorta = findViewById(R.id.txtPorta);
         txtIp = findViewById(R.id.txtIp);
@@ -171,8 +175,12 @@ public class MainActivity extends AppCompatActivity {
         arquivos = new Arquivos(this);
         timer = new Timer();
 
-        isto = this;
-        dlg = new DialogSimNao();
+        // Android 12+ exige ACCESS_FINE_LOCATION em tempo de execução para WifiManager/DhcpInfo/MulticastLock
+        if (temPermissaoLocalizacao()) {
+            this.udpDiscovery();
+        } else {
+            solicitarPermissaoLocalizacao();
+        }
 
         lblInformacoes.setText("");
 
@@ -492,6 +500,40 @@ public class MainActivity extends AppCompatActivity {
     private void clickMouse() {
         // 4 - click mouse
         sendSimpleCommand((byte)4, "click mouse");
+    }
+
+    // Verifica se a permissão de localização já foi concedida (necessária para discovery UDP no Android 12+)
+    private boolean temPermissaoLocalizacao() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            return this.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        }
+        return true;
+    }
+
+    // Solicita a permissão de localização ao usuário
+    private void solicitarPermissaoLocalizacao() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            this.requestPermissions(
+                    new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION},
+                    REQUEST_LOCATION_PERMISSION
+            );
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_LOCATION_PERMISSION) {
+            boolean concedida = grantResults.length > 0
+                    && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            if (concedida) {
+                this.udpDiscovery();
+            } else {
+                // Sem permissão de localização: mantém configuração salva/padrão (conexão manual por IP)
+                System.out.println("[c] Permissão de localização negada. Discovery UDP não disponível.");
+            }
+        }
     }
 
 }

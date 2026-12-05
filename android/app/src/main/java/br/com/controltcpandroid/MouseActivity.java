@@ -108,10 +108,20 @@ public class MouseActivity extends AppCompatActivity {
     private void getExtras() {
         Bundle extras = getIntent().getExtras();
         if (extras == null) {
+            ip = "192.168.0.2";
+            porta = 9876;
             return;
         }
         ip = extras.getString("ip");
         porta = extras.getInt("porta");
+
+        // Valida valores defaults caso os extras estejam ausentes ou inválidos
+        if (ip == null || ip.trim().isEmpty()) {
+            ip = "192.168.0.2";
+        }
+        if (porta <= 0 || porta > 65535) {
+            porta = 9876;
+        }
     }
 
 }

@@ -92,10 +92,11 @@ namespace tcpserver_csharp.auxiliar.tratarrequests.windows
         //3 - mouse
         private BitArray mouseMove(BitArray entrada)
         {
+            // Comando: 4 bits (bits 0-3) + wc(13) + hc(13) + xc(13) + yc(13)
             int wc = BinaryBitsAux.toInt(BinaryBitsAux.splitBitArray(entrada, 4, 13), true);
-            int hc = BinaryBitsAux.toInt(BinaryBitsAux.splitBitArray(entrada, 13 + 3, 13), true);
-            int xc = BinaryBitsAux.toInt(BinaryBitsAux.splitBitArray(entrada, 13 + 13 + 3, 13), true) + 50; // ajuste, android faz um -50 ?
-            int yc = BinaryBitsAux.toInt(BinaryBitsAux.splitBitArray(entrada, 13 + 13 + 13 + 3, 13), true) + 50; // ajuste, android faz um -50 ?
+            int hc = BinaryBitsAux.toInt(BinaryBitsAux.splitBitArray(entrada, 4 + 13, 13), true);
+            int xc = BinaryBitsAux.toInt(BinaryBitsAux.splitBitArray(entrada, 4 + 13 + 13, 13), true) + 50; // ajuste, android faz um -50 ?
+            int yc = BinaryBitsAux.toInt(BinaryBitsAux.splitBitArray(entrada, 4 + 13 + 13 + 13, 13), true) + 50; // ajuste, android faz um -50 ?
             Console.WriteLine("wc: {0}, hc: {1}, xc: {2}, yc: {3}", wc, hc, xc, yc);
 
             if (wc < 0 || hc < 0 || xc < 0 || yc < 0) { return msgErro(); }

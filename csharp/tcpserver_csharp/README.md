@@ -94,3 +94,13 @@ sudo ufw status
 ## Ainda não 100%
 
 - [Screen Size](https://stackoverflow.com/questions/43739898/c-sharp-screen-size-without-references-in-interactive)
+
+# Correções de bugs aplicadas
+
+## Servidor C#
+
+| Bug | Arquivo | Correção |
+|-----|---------|----------|
+| `mouseMove` lia `hc`, `xc`, `yc` com offsets errados (`+3` em vez de `+4` após o comando de 4 bits) | `auxiliar/tratarrequests/linux/TratarRequisicoesBinLinux.cs` e `auxiliar/tratarrequests/windows/TratarRequisicoesBinWindows.cs` | Corrigido para `4 + 13`, `4 + 13 + 13`, `4 + 13 + 13 + 13` |
+| `receivePackage` usava buffer fixo de 200 bytes, truncando pacotes longos | `auxiliar/binarybits/TCPUtil.cs` | Lê cabeçalho de 10 bytes para descobrir tamanho real, depois lê os dados exatos |
+
